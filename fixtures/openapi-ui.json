@@ -1,0 +1,177 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Field Notes API",
+    "version": "2.4.0",
+    "description": "A small catalog API for the documentation UI fixture."
+  },
+  "tags": [
+    {
+      "name": "Catalog",
+      "description": "Create and retrieve catalog items."
+    },
+    {
+      "name": "System",
+      "description": "Service status."
+    }
+  ],
+  "paths": {
+    "/v1/items/{itemId}": {
+      "get": {
+        "operationId": "getItem",
+        "summary": "Get an item",
+        "description": "Returns one item by its identifier.",
+        "tags": ["Catalog"],
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "description": "The stable item identifier.",
+            "schema": {
+              "type": "string",
+              "example": "item_42"
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "description": "Related fields to include.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": ["owner", "category"]
+              }
+            },
+            "example": ["owner"]
+          }
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The requested item.",
+            "headers": {
+              "X-Request-ID": {
+                "description": "Identifier for this request.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                },
+                "examples": {
+                  "sample": {
+                    "summary": "A saved item",
+                    "value": {
+                      "id": "item_42",
+                      "name": "Field notebook"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No item exists with this identifier."
+          }
+        }
+      }
+    },
+    "/v1/items": {
+      "post": {
+        "operationId": "createItem",
+        "summary": "Create an item",
+        "tags": ["Catalog"],
+        "requestBody": {
+          "required": true,
+          "description": "Details for the new item.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemInput"
+              },
+              "example": {
+                "name": "Field notebook"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The item was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                },
+                "example": {
+                  "id": "item_42",
+                  "name": "Field notebook"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Check service health",
+        "tags": ["System"],
+        "responses": {
+          "200": {
+            "description": "Service is healthy."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Item": {
+        "type": "object",
+        "description": "A catalog item returned by the service.",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable item identifier.",
+            "example": "item_42"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          }
+        }
+      },
+      "ItemInput": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Use a short-lived access token."
+      }
+    }
+  }
+}

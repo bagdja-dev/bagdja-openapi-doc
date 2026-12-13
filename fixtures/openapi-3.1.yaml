@@ -1,0 +1,12 @@
+openapi: 3.1.0
+info:
+  title: Fixture API YAML
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Check service health
+      responses:
+        "200":
+          description: Service is healthy
